@@ -35,6 +35,17 @@ export async function getPriceHistory(commodity: string, days = 30): Promise<Pri
     { headers },
   )
   if (!res.ok) return []
-  const data: { recorded_date: string; price: number }[] = await res.json()
-  return data.map((d) => ({ date: d.recorded_date, price: Number(d.price) }))
+  const rows: { recorded_date: string; price: number }[] = await res.json()
+
+  // average multiple markets/rows that share the same date
+  const byDate = new Map<string, number[]>()
+  for (const r of rows) {
+    const list = byDate.get(r.recorded_date) ?? []
+    list.push(Number(r.price))
+    byDate.set(r.recorded_date, list)
+  }
+  return Array.from(byDate.entries()).map(([date, prices]) => ({
+    date,
+    price: Math.round(prices.reduce((a, b) => a + b, 0) / prices.length),
+  }))
 }
