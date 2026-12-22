@@ -15,15 +15,24 @@ export async function getAvailableCommodities(): Promise<string[]> {
 }
 
 export async function getPriceHistory(commodity: string, days = 30): Promise<PricePoint[]> {
-  const since = new Date()
+  const headers = { apikey: SUPABASE_ANON_KEY }
+  const name = encodeURIComponent(commodity)
+
+  const latestRes = await fetch(
+    `${SUPABASE_URL}/rest/v1/commodity_price_history?commodity_name=eq.${name}&select=recorded_date&order=recorded_date.desc&limit=1`,
+    { headers },
+  )
+  if (!latestRes.ok) return []
+  const latest: { recorded_date: string }[] = await latestRes.json()
+  if (latest.length === 0) return []
+
+  const since = new Date(latest[0].recorded_date)
   since.setDate(since.getDate() - days)
   const sinceStr = since.toISOString().slice(0, 10)
 
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/commodity_price_history?commodity_name=eq.${encodeURIComponent(
-      commodity,
-    )}&recorded_date=gte.${sinceStr}&select=recorded_date,price&order=recorded_date.asc`,
-    { headers: { apikey: SUPABASE_ANON_KEY } },
+    `${SUPABASE_URL}/rest/v1/commodity_price_history?commodity_name=eq.${name}&recorded_date=gte.${sinceStr}&select=recorded_date,price&order=recorded_date.asc`,
+    { headers },
   )
   if (!res.ok) return []
   const data: { recorded_date: string; price: number }[] = await res.json()
