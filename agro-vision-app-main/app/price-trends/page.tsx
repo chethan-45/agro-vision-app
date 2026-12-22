@@ -7,7 +7,7 @@ import { SelectField } from "@/components/form-fields"
 import { PriceTrendChart } from "@/components/price-trend-chart"
 import { getAvailableCommodities, getPriceHistory, type PricePoint } from "@/lib/price-history"
 
-const RANGE_OPTIONS = ["7", "30", "90"] as const
+const RANGE_OPTIONS = ["7", "30", "90", "180", "365"] as const
 
 function PriceTrendsView() {
   const [commodities, setCommodities] = useState<string[]>([])
